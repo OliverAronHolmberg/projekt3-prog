@@ -1,106 +1,62 @@
 import random
 from msvcrt import getwch
-import os
 import time
 from colors import bcolors
+from gamefunctions import calculateChar, determineWinner, clearScreen, Rock, Paper, Scissors
 
+# Deklarera lista med alla tangentbords keys som används.
 keys = ["R", "P", "S", "1", "2", "3", "Q", "N"]
+
+# Deklarerar variabler som används i spelet.
 wins = 0
 losses = 0
 ties = 0
 rounds = 0
 running = True
 
-Rock = """
-    _______
----'   ____)
-      (_____)
-      (_____)
-      (____)
----.__(___)
-      ROCK
-"""
-
-Paper = """
-     _______
----'    ____)____
-           ______)
-          _______)
-         _______)
----.__________)
-      PAPER
-"""
-
-Scissors = """
-    _______
----'   ____)____
-          ______)
-       __________)
-      (____)
----.__(___)
-    SCISSORS
-"""
-
-def calculateChar(char):
-    if char == "R" or char == "1":
-        return "Rock"
-    elif char == "P" or char == "2":
-        return "Paper"
-    elif char == "S" or char == "3":
-        return "Scissors"
-    else:
-        return None
-
-def determineWinner(humanString, aiString):
-    if humanString == aiString:
-        return "Tie"
-    elif humanString == "Rock" and aiString == "Scissors":
-        return "Win"
-    elif humanString == "Paper" and aiString == "Rock":
-        return "Win"
-    elif humanString == "Scissors" and aiString == "Paper":
-        return "Win"
-    else:
-        return "Loss"
-
-def clearScreen():
-    os.system("cls")
-
+# Main loopen i spelet
 while running:
+
+    # Börja med att rensa skärmen och berättar vad man spelar och vilka knappar man kan trycka på.
     clearScreen()
     print(f"{bcolors.CYAN}=========================================")
     print(f"{bcolors.BOLD}{bcolors.CYAN}         ROCK, PAPER, SCISSORS           ")
     print(f"{bcolors.DEFAULT}{bcolors.CYAN}=========================================")
     print(f"{bcolors.DEFAULT}Press [R/1] for Rock, [P/2] for Paper, [S/3] for Scissors")
     print("Press [N] New Game, [Q] to Quit")
+
+    # Berättar hur många rundor man spelat och hur många gånger man vunnit, förlorat och fått oavgjort.
     print(f"{bcolors.CYAN}=========================================")
     print(f"\n{bcolors.BLUE}Rounds {rounds} | Human Wins {wins} | AI wins {losses} | Ties {ties}")
     print(f"{bcolors.CYAN}=========================================")
     print(f"{bcolors.DEFAULT}\nYour choice: ", end="", flush=True)
 
+    # Tar in knapptrycket med getwch och gör det till stora bokstäver.
     key = getwch().upper()
 
+    # Ifall knapptrycket är i listan med knapptryck
     if key in keys:
+        # Ifall man trycker Q avslutas spelet
         if key == "Q":
             print(f"{key}\n\n{bcolors.YELLOW}Thank you for playing!{bcolors.DEFAULT}")
             break
+        # Ifall man trycker N återställs spelet
         elif key == "N":
             losses = 0
             wins = 0
             ties = 0
             rounds = 0
         else:
+            # Annars måste man tryckt på de andra knapparna i listan.
             print(f"{bcolors.DEFAULT}{key}")
+            # Räkna ut vilket alternativ man tryckt på med funktionen
             humanString = calculateChar(key)
             
+            # AI väljer ett random nummer mellan 1-3, sedan väljer programmet vilket alternativ med funktionen
             aiNum = random.randint(1, 3)
-            if aiNum == 1:
-                aiString = "Rock"
-            elif aiNum == 2:
-                aiString = "Paper"
-            elif aiNum == 3:
-                aiString = "Scissors"
-            
+            aiString = calculateChar(str(aiNum))
+
+            # Snyggt sätt att räkna ner tills slutet
             print("\nRock...")
             time.sleep(0.6)
             print("Paper...")
@@ -111,6 +67,8 @@ while running:
             time.sleep(0.4)
             
             clearScreen()
+            
+            # Visar AI alternativ och spelar alternativ
             print(f"{bcolors.CYAN}=========================================")
             print(f"{bcolors.RED}AI: ")
             
@@ -134,9 +92,11 @@ while running:
             print(f"{bcolors.CYAN}=========================================")
             print("\n")
             
+            # Resultatet sammanställs och man lägger till 1 mer runda.
             result = determineWinner(humanString, aiString)
             rounds += 1
             
+            # Printar ut text som säger ifall man vann eller inte
             if result == "Win":
                 wins += 1
                 print(f"{bcolors.GREEN}{bcolors.BOLD}!! YOU WON !!")
@@ -147,5 +107,5 @@ while running:
                 ties += 1
                 print(f"{bcolors.YELLOW}{bcolors.BOLD}!! IT'S A TIE !!")
                 
-            print(bcolors.DEFAULT, end="")
+            # Tiden räknas ner till nästa runda.
             time.sleep(2.5)
